@@ -25,6 +25,7 @@ export function EventManagement() {
   const [weatherData, setWeatherData] = useState<WeatherData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
 
   const bestLocation = useMemo(() => {
     if (weatherData.length === 0) return null;
@@ -101,7 +102,26 @@ export function EventManagement() {
   function onConfirm(city: string) {
     setConfirmed({ city, date: date || new Date().toISOString().slice(0, 10) });
     setModalOpen(false);
+    setSelectedLocation(null);
   }
+
+  function onSelectLocation(city: string) {
+    setSelectedLocation(city);
+  }
+
+  // Set selected location to best location when modal opens
+  useEffect(() => {
+    if (modalOpen && modalState === 'best' && bestLocation && !selectedLocation) {
+      setSelectedLocation(bestLocation.city);
+    }
+  }, [modalOpen, modalState, bestLocation, selectedLocation]);
+
+  // Reset selected location when modal closes
+  useEffect(() => {
+    if (!modalOpen) {
+      setSelectedLocation(null);
+    }
+  }, [modalOpen]);
 
   const suggestedAlternative = useMemo(() => {
     const alternativeDate = date ? getSuggestedAlternativeDate(date) : new Date().toISOString().slice(0, 10);
@@ -167,7 +187,8 @@ export function EventManagement() {
                 city={bestLocation.city} 
                 temperatureF={bestLocation.temperatureF} 
                 condition={bestLocation.condition} 
-                highlight 
+                selected={selectedLocation === bestLocation.city}
+                onClick={() => onSelectLocation(bestLocation.city)}
               />
               <div className="grid sm:grid-cols-2 gap-3">
                 {others.map(o => (
@@ -175,14 +196,18 @@ export function EventManagement() {
                     key={o.city} 
                     city={o.city} 
                     temperatureF={o.temperatureF} 
-                    condition={o.condition} 
+                    condition={o.condition}
+                    selected={selectedLocation === o.city}
+                    onClick={() => onSelectLocation(o.city)}
                   />
                 ))}
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-              <Button onClick={() => onConfirm(bestLocation.city)}>Confirm Location</Button>
+              <Button onClick={() => onConfirm(selectedLocation || bestLocation.city)}>
+                Confirm Location
+              </Button>
             </div>
           </div>
         )}
