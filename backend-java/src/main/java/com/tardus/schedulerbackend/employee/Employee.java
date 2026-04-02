@@ -40,6 +40,18 @@ public class Employee {
     @Column(name = "resume_filename")
     private String resumeFilename;
 
+    @Column(name = "job_title")
+    private String jobTitle;
+
+    @Column(name = "job_description", columnDefinition = "text")
+    private String jobDescription;
+
+    @Column(name = "application_status")
+    private String applicationStatus = "Under Review";
+
+    @Column(name = "applied_date")
+    private java.time.LocalDateTime appliedDate;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getName() { return name; }
@@ -58,6 +70,14 @@ public class Employee {
     public void setResumeContentType(String resumeContentType) { this.resumeContentType = resumeContentType; }
     public String getResumeFilename() { return resumeFilename; }
     public void setResumeFilename(String resumeFilename) { this.resumeFilename = resumeFilename; }
+    public String getJobTitle() { return jobTitle; }
+    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
+    public String getJobDescription() { return jobDescription; }
+    public void setJobDescription(String jobDescription) { this.jobDescription = jobDescription; }
+    public String getApplicationStatus() { return applicationStatus; }
+    public void setApplicationStatus(String applicationStatus) { this.applicationStatus = applicationStatus; }
+    public java.time.LocalDateTime getAppliedDate() { return appliedDate; }
+    public void setAppliedDate(java.time.LocalDateTime appliedDate) { this.appliedDate = appliedDate; }
 }
 
 

@@ -25,11 +25,7 @@ export function EventManagement() {
   const [weatherData, setWeatherData] = useState<WeatherData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-<<<<<<< HEAD
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-=======
-  const [selectedLocation, setSelectedLocation] = useState<WeatherData | null>(null);
->>>>>>> cd94e0c9d3fd921b0b0a662990d8d6eaf7567d41
 
   const bestLocation = useMemo(() => {
     if (weatherData.length === 0) return null;
@@ -89,7 +85,7 @@ export function EventManagement() {
           console.log('Weather suitability for best location:', suitability);
           setModalState(suitability.isSuitable ? 'best' : 'none');
           // Set the best location as selected by default
-          setSelectedLocation(best);
+          setSelectedLocation(best.city);
         } else {
           console.log('No suitable location found');
           setModalState('none');
@@ -106,23 +102,10 @@ export function EventManagement() {
     }
   }
 
-<<<<<<< HEAD
   function onConfirm(city: string) {
     setConfirmed({ city, date: date || new Date().toISOString().slice(0, 10) });
     setModalOpen(false);
     setSelectedLocation(null);
-=======
-  function onConfirm(city?: string) {
-    const locationToConfirm = city || selectedLocation?.city;
-    if (locationToConfirm) {
-      setConfirmed({ city: locationToConfirm, date: date || new Date().toISOString().slice(0, 10) });
-      setModalOpen(false);
-    }
-  }
-
-  function onSelectLocation(location: WeatherData) {
-    setSelectedLocation(location);
->>>>>>> cd94e0c9d3fd921b0b0a662990d8d6eaf7567d41
   }
 
   function onSelectLocation(city: string) {
@@ -210,13 +193,8 @@ export function EventManagement() {
                 city={bestLocation.city} 
                 temperatureF={bestLocation.temperatureF} 
                 condition={bestLocation.condition} 
-<<<<<<< HEAD
                 selected={selectedLocation === bestLocation.city}
                 onClick={() => onSelectLocation(bestLocation.city)}
-=======
-                selected={selectedLocation?.city === bestLocation.city}
-                onClick={() => onSelectLocation(bestLocation)}
->>>>>>> cd94e0c9d3fd921b0b0a662990d8d6eaf7567d41
               />
               <div className="grid sm:grid-cols-2 gap-3">
                 {others.map(o => (
@@ -225,24 +203,15 @@ export function EventManagement() {
                     city={o.city} 
                     temperatureF={o.temperatureF} 
                     condition={o.condition}
-<<<<<<< HEAD
                     selected={selectedLocation === o.city}
                     onClick={() => onSelectLocation(o.city)}
-=======
-                    selected={selectedLocation?.city === o.city}
-                    onClick={() => onSelectLocation(o)}
->>>>>>> cd94e0c9d3fd921b0b0a662990d8d6eaf7567d41
                   />
                 ))}
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-<<<<<<< HEAD
               <Button onClick={() => onConfirm(selectedLocation || bestLocation.city)}>
-=======
-              <Button onClick={() => onConfirm()} disabled={!selectedLocation}>
->>>>>>> cd94e0c9d3fd921b0b0a662990d8d6eaf7567d41
                 Confirm Location
               </Button>
             </div>
@@ -262,5 +231,3 @@ export function EventManagement() {
     </div>
   );
 }
-
-

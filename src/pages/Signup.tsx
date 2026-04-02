@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { TextInput } from '../components/inputs/TextInput';
+import { useAuth } from '../contexts/AuthContext';
 
 export function Signup() {
   const [formData, setFormData] = useState({
@@ -10,6 +11,25 @@ export function Signup() {
     password: '',
     confirmPassword: ''
   });
+  const [validationErrors, setValidationErrors] = useState<{[key: string]: string}>({});
+  
+  const { signup, isLoading, error, clearError, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
+
+  // Clear errors when form data changes
+  useEffect(() => {
+    if (error) {
+      clearError();
+    }
+    setValidationErrors({});
+  }, [formData, error, clearError]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -19,10 +39,57 @@ export function Signup() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateForm = () => {
+    const errors: {[key: string]: string} = {};
+
+    if (!formData.fullName.trim()) {
+      errors.fullName = 'Full name is required';
+    } else if (formData.fullName.trim().length < 2) {
+      errors.fullName = 'Full name must be at least 2 characters';
+    }
+
+    if (!formData.email.trim()) {
+      errors.email = 'Email is required';
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+
+    if (!formData.password) {
+      errors.password = 'Password is required';
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters long';
+    }
+
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password';
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = 'Passwords do not match';
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Handle signup logic here
-    console.log('Signup data:', formData);
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    try {
+      await signup({
+        fullName: formData.fullName,
+        email: formData.email,
+        password: formData.password,
+        confirmPassword: formData.confirmPassword
+      });
+      
+      // Navigation will be handled by useEffect when isAuthenticated changes
+    } catch (error) {
+      // Error is handled by AuthContext
+      console.error('Signup failed:', error);
+    }
   };
 
   return (
@@ -49,6 +116,7 @@ export function Signup() {
               placeholder="Enter your full legal name."
               title="Enter your full legal name."
               className="w-full"
+              error={validationErrors.fullName}
             />
 
             <TextInput
@@ -61,6 +129,7 @@ export function Signup() {
               placeholder="Use your professional email to get updates."
               title="Use your professional email to get updates."
               className="w-full"
+              error={validationErrors.email}
             />
 
             <TextInput
@@ -73,6 +142,7 @@ export function Signup() {
               placeholder="Use at least 8 characters with a mix of letters and numbers."
               title="Use at least 8 characters with a mix of letters and numbers."
               className="w-full"
+              error={validationErrors.password}
             />
 
             <TextInput
@@ -85,15 +155,23 @@ export function Signup() {
               placeholder="Re-enter your password to confirm."
               title="Re-enter your password to confirm."
               className="w-full"
+              error={validationErrors.confirmPassword}
             />
+
+            {error && (
+              <div className="rounded-md bg-red-50 p-4">
+                <div className="text-sm text-red-800">{error}</div>
+              </div>
+            )}
 
             <div>
               <Button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                disabled={isLoading}
+                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                 title="Click here to create your TARDUS account."
               >
-                Sign Up
+                {isLoading ? 'Creating Account...' : 'Sign Up'}
               </Button>
             </div>
 
